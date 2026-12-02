@@ -1,6 +1,6 @@
 """Reversible training-only gather statistics and fixed physical velocity scale."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -70,6 +70,15 @@ class Normalization:
         if not np.isfinite(result).all():
             raise ValueError("normalized gather not representable")
         return result
+
+    def for_observed_window(self, record_nt=None):
+        """Retain training statistics and mask samples beyond the available recording."""
+        if record_nt is None:
+            return self
+        limit = self.record_nt or GATHER_SHAPE[1]
+        if type(record_nt) is not int or not 1 <= record_nt <= limit:
+            raise ValueError(f"observed window must be between 1 and {limit} samples")
+        return replace(self, record_nt=record_nt)
 
     def inverse_gather(self, y):
         return (

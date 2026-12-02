@@ -19,6 +19,11 @@ def main():
         "--manifest", type=Path, help="Require the checkpoint to match this training manifest"
     )
     parser.add_argument("--gather", type=Path, required=True)
+    parser.add_argument(
+        "--record-nt",
+        type=int,
+        help="Use the first N measured samples (defaults to the checkpoint's training window)",
+    )
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", choices=["cpu", "mps", "cuda"], default="cpu")
     args = parser.parse_args()
@@ -39,9 +44,10 @@ def main():
         canonical_hash(json.loads(args.manifest.read_text())) if args.manifest else None
     )
     model, norm = load_checkpoint(args.checkpoint, expected_manifest=manifest_digest, device=device)
+    inference_norm = norm.for_observed_window(args.record_nt)
     sync(device)
     start = time.perf_counter()
-    pred = predict_physical(model, norm, x, device=device)
+    pred = predict_physical(model, inference_norm, x, device=device)
     sync(device)
     elapsed = time.perf_counter() - start
     args.output.mkdir(parents=True, exist_ok=False)
@@ -52,7 +58,8 @@ def main():
         "velocity_sha256": sha256_file(args.output / "velocity.npy"),
         "device": args.device,
         "verified_manifest_sha256": manifest_digest,
-        "record_nt": norm.record_nt or GATHER_SHAPE[1],
+        "training_record_nt": norm.record_nt or GATHER_SHAPE[1],
+        "record_nt": inference_norm.record_nt or GATHER_SHAPE[1],
         "inference_seconds": elapsed,
         "checkpoint_sha256": sha256_file(args.checkpoint),
         "gather_sha256": sha256_file(args.gather),

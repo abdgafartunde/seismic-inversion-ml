@@ -1,0 +1,36 @@
+{
+  "dataset": "FlatVel-A",
+  "selection_seed": 20261204,
+  "training_samples": 2000,
+  "validation_samples": 250,
+  "test_samples": 128,
+  "train_shards": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "test_shards": [
+    49
+  ],
+  "velocity_bounds_m_s": [
+    1500.0,
+    4500.0
+  ],
+  "batch_size": 16,
+  "learning_rate": 0.001,
+  "epochs": 60,
+  "training_seeds": [
+    17,
+    41,
+    73
+  ],
+  "overfit_samples": 8,
+  "overfit_steps": 160,
+  "overfit_seed": 11,
+  "overfit_max_loss_ratio": 0.25,
+  "device": "cuda",
+  "max_wall_seconds_per_run": 900,
+  "manifest_sha256": "9f8dda65b6821925114540b8cf1d76cb0bb091aee4696753e299beeaff64a84c"
+}

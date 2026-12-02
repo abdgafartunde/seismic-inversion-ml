@@ -30,6 +30,8 @@ def velocity_image(checkpoint_path, gather):
     return predict_physical(model, normalization, gather, device="cpu")[0]
 ```
 
+To use the first 700 samples with a full-record checkpoint, pass `normalization.for_observed_window(700)` in place of `normalization`. It retains the training statistics and zeros the unavailable raw samples before normalization. The [command-line workflow](../scripts/README.md) records the chosen length for subsequent physics-based refinement.
+
 ## Hybrid refinement
 
 The hybrid uses the network prediction as the starting velocity for classical inversion. In `seismic_inversion_ml.hybrid.refinement`, `prepare_shared_objectives` fixes the observations, preprocessing, reference model, bounds and frequency stages once. Pass these objectives to `refine_velocity` to compare a classical and a learned start under the same stopping policy. The optimizer updates the velocity field and keeps the network weights fixed.

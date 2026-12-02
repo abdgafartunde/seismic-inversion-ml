@@ -2,6 +2,7 @@
 
 import copy
 import importlib.util
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -116,6 +117,20 @@ class DatasetTests(unittest.TestCase):
         np.testing.assert_allclose(restored[:, :nt], gather[:, :nt], rtol=1e-6)
         np.testing.assert_allclose(restored[:, nt:], 0.0, atol=1e-7)
 
+    def test_shorter_inference_window_keeps_training_statistics(self):
+        full = Normalization((3,) * 5, (2,) * 5, (1500, 4500))
+        early = full.for_observed_window(700)
+        raw = np.ones(GATHER_SHAPE, dtype=np.float32)
+        masked = raw.copy()
+        masked[:, 700:] = 0.0
+        np.testing.assert_array_equal(early.gather(raw), full.gather(masked))
+        np.testing.assert_array_equal(early.gather(raw)[:, 700:], -1.5)
+        self.assertIsNone(full.record_nt)
+        self.assertIs(early.for_observed_window(), early)
+        for invalid in (0, -1, True, 701, 1001):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                early.for_observed_window(invalid)
+
     def test_official_split_rejects_leakage(self):
         cfg = self.cfg | {"dataset": "FlatVel-A"}
         with self.assertRaises(ValueError):
@@ -133,6 +148,48 @@ class DatasetTests(unittest.TestCase):
 
 @unittest.skipUnless(importlib.util.find_spec("torch"), "optional PyTorch not installed")
 class LearningTests(unittest.TestCase):
+    def test_prediction_receipt_records_observed_and_training_windows(self):
+        import torch
+
+        from scripts import predict_velocity
+        from seismic_inversion_ml.learned.model import CompactInversionNet
+        from seismic_inversion_ml.learned.workflow import predict_physical
+
+        torch.set_num_threads(1)
+        model = CompactInversionNet().eval()
+        norm = Normalization((3,) * 5, (2,) * 5, (1500, 4500))
+        raw = np.ones(GATHER_SHAPE, dtype=np.float32)
+        masked = raw.copy()
+        masked[:, 700:] = 0.0
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            checkpoint = root / "test.pt"
+            checkpoint.touch()
+            gather = root / "gather.npy"
+            np.save(gather, raw)
+            out = root / "prediction"
+            args = [
+                "predict_velocity.py",
+                "--checkpoint",
+                str(checkpoint),
+                "--gather",
+                str(gather),
+                "--output",
+                str(out),
+                "--record-nt",
+                "700",
+            ]
+            with (
+                patch("sys.argv", args),
+                patch.object(predict_velocity, "load_checkpoint", return_value=(model, norm)),
+            ):
+                predict_velocity.main()
+            receipt = json.loads((out / "summary.json").read_text())
+            self.assertEqual((receipt["training_record_nt"], receipt["record_nt"]), (1000, 700))
+            np.testing.assert_array_equal(
+                np.load(out / "velocity.npy"), predict_physical(model, norm, masked)
+            )
+
     def test_shape_gradient_checkpoint_and_physical_inference(self):
         import torch
 

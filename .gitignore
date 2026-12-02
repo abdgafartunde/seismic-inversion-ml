@@ -22,6 +22,7 @@ dist/
 /data/manifests/*
 !/data/manifests/README.md
 !/data/manifests/flatvel_matched.json
+!/data/manifests/flatvel_full.json
 /results/
 /private/
 /AGENTS.md

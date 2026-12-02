@@ -2,6 +2,17 @@ cff-version: 1.2.0
 message: "If you use this toolkit, please cite the software and identify the version or commit used."
 title: Seismic Inversion ML
 type: software
+version: "0.1.0"
+abstract: >-
+  A Python toolkit for reconstructing two-dimensional subsurface velocity from
+  synthetic acoustic recordings. It compares classical full-waveform inversion,
+  learned velocity prediction and hybrid refinement using waveform and
+  velocity errors on shared observations.
+keywords:
+  - full-waveform inversion
+  - computational geophysics
+  - inverse problems
+  - scientific machine learning
 authors:
   - family-names: Tiamiyu
     given-names: Abd'gafar Tunde
