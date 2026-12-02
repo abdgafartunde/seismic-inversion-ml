@@ -33,4 +33,6 @@ The benchmarks use synthetic geology with known velocities, which makes it possi
 
 ## License and citation
 
-The toolkit is available under the MIT license. If you use it in research, identify the revision used and cite OpenFWI when working with its data. [License](LICENSE) · [Software citation](CITATION.cff) · [Data citation](docs/DATA.md)
+Abd'gafar Tunde Tiamiyu (2026). *Seismic Inversion ML* (v0.1.0). Zenodo. [DOI 10.5281/zenodo.24755914](https://doi.org/10.5281/zenodo.24755914)
+
+The toolkit is available under the MIT license. Cite OpenFWI as well when using its data. [Project page](https://abdgafartunde.github.io/research/seismic-inversion-ml/) · [License](LICENSE) · [Software citation metadata](CITATION.cff) · [Data citation](docs/DATA.md)

@@ -3,6 +3,7 @@ message: "If you use this toolkit, please cite the software and identify the ver
 title: Seismic Inversion ML
 type: software
 version: "0.1.0"
+doi: 10.5281/zenodo.24755914
 abstract: >-
   A Python toolkit for reconstructing two-dimensional subsurface velocity from
   synthetic acoustic recordings. It compares classical full-waveform inversion,
@@ -18,4 +19,5 @@ authors:
     given-names: Abd'gafar Tunde
     orcid: https://orcid.org/0000-0003-1641-7196
 repository-code: https://github.com/abdgafartunde/seismic-inversion-ml
+url: https://abdgafartunde.github.io/research/seismic-inversion-ml/
 license: MIT
