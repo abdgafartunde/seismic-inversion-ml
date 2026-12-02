@@ -1,37 +1,36 @@
 # Seismic Inversion ML
 
-End-to-end learned seismic full-waveform inversion using the OpenFWI benchmark
-dataset.
+Seismic Inversion ML is a Python toolkit for reconstructing two-dimensional subsurface velocity from acoustic wave recordings. It compares three approaches on the same observations. Classical full-waveform inversion updates a velocity model to fit the recorded waves. A neural network predicts velocity directly from the recordings. The hybrid uses that prediction as the starting model for full-waveform inversion.
 
-**Status:** Under development.
+## Run a reconstruction on a CPU
 
-## Planned
+With Python 3.11 or newer, run the following commands on macOS or Linux. The example generates its own synthetic recordings and needs only the example dependencies.
 
-- End-to-end velocity model building with neural networks trained on OpenFWI
-  synthetic acoustic data
-- Encoder-decoder architectures (InversionNet, SeisInvNet) for mapping
-  seismograms directly to velocity models
-- Physics-informed augmentation: combining data-driven predictions with
-  adjoint-state FWI refinement
-- Benchmark evaluation on OpenFWI FlatVel-A, CurveVel-A, and Style-A subsets
+```sh
+git clone https://github.com/abdgafartunde/seismic-inversion-ml.git
+cd seismic-inversion-ml
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[examples]'
+python examples/classical_fwi.py --config configs/classical_independent.json --output results/first-run
+```
 
-## Motivation
+Open `results/first-run/comparison.png` to compare the known velocity model with two reconstructions. The example simulates noisy observations on a finer grid, with receivers near the top and bottom of the model. Fitting progressively higher frequencies reduced the mean absolute velocity error from 172.91 to 20.11 m/s in the reference run. Use a new output directory for each run. [Example guide](examples/README.md)
 
-The OpenFWI dataset provides large-scale, diverse synthetic seismic data that
-enables supervised end-to-end learning for full-waveform inversion. Unlike
-classical FWI, which iteratively minimises waveform misfit and is prone to
-cycle-skipping, learned approaches can produce velocity models in a single
-forward pass when trained on sufficient data. This project implements and
-benchmarks several neural architectures on OpenFWI, with the goal of
-understanding when end-to-end learning outperforms classical inversion and when
-hybrid strategies are needed.
+![Two-dimensional velocity maps compare the known layered model and a localized fast anomaly with the initial estimate, a single-band reconstruction and a multiscale reconstruction. The lower panels show velocity errors, a seismic trace and convergence.](figures/classical-reconstruction.png)
 
-## References
+## Train a network or refine its prediction
 
-- Deng, C. et al. (2022). OpenFWI: large-scale multi-structural benchmark
-  datasets for full waveform inversion. *Advances in Neural Information
-  Processing Systems*, 35, 6007--6020.
-- Li, S. et al. (2021). InversionNet: an efficient and accurate data-driven
-  full waveform inversion. *IEEE Transactions on Geoscience and Remote
-  Sensing*, 60, 1--12.
+The learned workflow trains a velocity predictor on the fixed OpenFWI split and applies it to a held-out gather. The hybrid workflow takes that prediction and the same gather as inputs to acoustic inversion. [Training, prediction and hybrid refinement](scripts/README.md)
 
+## What the benchmarks show
+
+- **Forward modelling.** The solver reproduced 1,000-sample OpenFWI recordings on 44 flat-layer and six curved-layer models. The largest relative waveform error was 0.00506%, within the 0.1% verification threshold.
+- **Learned inversion.** When only the first 700 samples were available at inference, training on that same window reduced mean absolute velocity error from 77.90 to 74.13 m/s across 64 held-out flat-layer models and three training seeds.
+- **Hybrid inversion.** On four held-out curved-layer models, refining the neural predictions reduced relative late-waveform error from 75.15% to 37.95%, while mean absolute velocity error in the deepest third increased from 360.11 to 399.41 m/s. A closer fit to the recordings can still give a poorer estimate at depth.
+
+The benchmarks use synthetic geology with known velocities, which makes it possible to evaluate waveform fit and subsurface recovery separately. [Benchmark results](docs/BENCHMARKS.md) · [Methods](docs/METHODS.md) · [Data and attribution](docs/DATA.md)
+
+## License and citation
+
+The toolkit is available under the MIT license. If you use it in research, identify the revision used and cite OpenFWI when working with its data. [License](LICENSE) · [Software citation](CITATION.cff) · [Data citation](docs/DATA.md)

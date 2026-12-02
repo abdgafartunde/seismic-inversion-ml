@@ -1,0 +1,25 @@
+{
+  "case": "layered_anomaly_same_grid",
+  "observation_refinement": 1,
+  "noise_relative_l2": 0.0,
+  "noise_seed": 20261202,
+  "grid": {"nz": 41, "nx": 51, "dz": 10.0, "dx": 10.0, "padding": 16},
+  "dt_s": 0.0015,
+  "nt": 401,
+  "background_m_s": 2000.0,
+  "velocity_bounds_m_s": [1500.0, 3000.0],
+  "sponge_reflection": 0.001,
+  "sources_xz_m": [[50, 10], [250, 10], [450, 10]],
+  "receiver_line_depths_m": [10, 390],
+  "receivers_per_line": 25,
+  "wavelet_hz": 10.0,
+  "wavelet_delay_s": 0.15,
+  "model": {"layer_increment": 300.0, "layer_depth": 210.0, "layer_width": 35.0, "anomaly_increment": 350.0, "anomaly_center": [330, 170], "anomaly_width": [48, 60]},
+  "preprocessing": {"taper_fraction": 0.05, "balance": true, "rms_floor": 0.2},
+  "stages": [
+    {"high_hz": 6.0, "iterations": 8, "max_forward": 24, "alpha": 0.02},
+    {"high_hz": 11.0, "iterations": 8, "max_forward": 24, "alpha": 0.02},
+    {"high_hz": 18.0, "iterations": 8, "max_forward": 24, "alpha": 0.02}
+  ],
+  "optimizer": {"max_change": 0.08, "tolerance": 1e-9, "precondition": true, "illumination_floor": 0.05}
+}

@@ -1,0 +1,6 @@
+# Independent optional CPU FWI environment (CPython 3.12.13, macOS arm64)
+numpy==2.4.6
+scipy==1.18.1
+numba==0.66.0
+llvmlite==0.48.0
+setuptools==84.2.1
